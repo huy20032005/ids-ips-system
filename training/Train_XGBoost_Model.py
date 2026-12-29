@@ -24,9 +24,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
 
-# ============================================================
-# 1. CONFIGURATION
-# ============================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -71,9 +68,6 @@ PROTOCOL_MAP = {
 }
 
 
-# ============================================================
-# 2. DATA PREPARATION HELPERS
-# ============================================================
 def encode_protocol_column(frame: pd.DataFrame, source_name: str) -> pd.DataFrame:
     result = frame.copy()
     if "protocol" not in result.columns:
@@ -180,17 +174,13 @@ def prepare_training_data(data_file: Path) -> Tuple[pd.DataFrame, pd.Series]:
 
     return X, y
 
-
-# ============================================================
-# 3. PKL SAVE/LOAD HELPERS
-# ============================================================
 def save_model_pkl(
     model: Pipeline,
     save_path: Path,
     feature_columns: List[str],
     label_names: Dict[int, str],
 ) -> None:
-    """Store the scikit-learn Pipeline and metadata inside a .pkl file."""
+
     if save_path.suffix.lower() != ".pkl":
         raise ValueError(f"model_save_path phải có đuôi .pkl, nhận được: {save_path}")
 
@@ -223,12 +213,9 @@ def load_model_pkl(save_path: Path) -> Tuple[Pipeline, List[str], Dict[int, str]
     return artifact["model"], artifact["feature_columns"], artifact["label_names"]
 
 
-# ============================================================
-# 4. MAIN TRAINING / EVALUATION FLOW
-# ============================================================
 def main() -> None:
     print("=" * 72)
-    print("HUẤN LUYỆN/TEST XGBOOST TỪ train_dataset_main.csv")
+    print("Training XGBoost model...")
     print("=" * 72)
 
     X, y = prepare_training_data(DATA_FILE)
@@ -268,17 +255,17 @@ def main() -> None:
 
     
     xgboost_params = {
-        "objective": "multi:softprob",  # Trả về xác suất cho từng lớp
+        "objective": "multi:softprob",  
         "num_class": n_classes,
-        "n_estimators": 250,            # Số lượng cây (boosting rounds)
-        "learning_rate": 0.08,          # Tốc độ học (shrinkage)
-        "max_depth": 8,                 # Độ sâu tối đa của cây (tăng lên so với mặc định để học quan hệ phức tạp)
-        "subsample": 0.8,               # Tỷ lệ lấy mẫu dữ liệu ngẫu nhiên cho mỗi cây (chống overfitting)
-        "colsample_bytree": 0.8,        # Tỷ lệ lấy mẫu đặc trưng ngẫu nhiên cho mỗi cây
-        "gamma": 0.1,                   # Ngưỡng giảm nhiễu (Minimum loss reduction)
-        "min_child_weight": 2,          # Tương đương min_samples_leaf trong RF
+        "n_estimators": 250,            
+        "learning_rate": 0.08,          
+        "max_depth": 8,                 
+        "subsample": 0.8,               
+        "colsample_bytree": 0.8,       
+        "gamma": 0.1,                 
+        "min_child_weight": 2,          
         "random_state": RANDOM_STATE,
-        "n_jobs": -1,                   # Sử dụng tối đa CPU
+        "n_jobs": -1,                 
         "eval_metric": "mlogloss"
         
     }
@@ -290,7 +277,7 @@ def main() -> None:
         ]
     )
 
-    print("\nĐang huấn luyện mô hình đánh giá (XGBoost)...")
+    print("\nĐang huấn luyện mô hình...")
     evaluation_model.fit(X_train, y_train)
     y_pred = evaluation_model.predict(X_test)
 
@@ -314,7 +301,7 @@ def main() -> None:
     )
 
     print("\n" + "=" * 72)
-    print("KẾT QUẢ TEST NỘI BỘ TỪ train_dataset.csv (XGBOOST)")
+    print("KẾT QUẢ KIỂM THỬ")
     print("=" * 72)
     print(f"Accuracy        : {accuracy:.4f} ({accuracy * 100:.2f}%)")
     print(f"Macro Precision : {precision_macro:.4f} ({precision_macro * 100:.2f}%)")
@@ -344,7 +331,6 @@ def main() -> None:
         print(f"{LABEL_NAMES[label_id]:22s}: {fpr:.4f} ({fpr * 100:.2f}%)")
 
     
-    print("\nĐang huấn luyện mô hình cuối cùng trên toàn bộ dữ liệu train...")
     final_model = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="median")),
@@ -353,10 +339,9 @@ def main() -> None:
     )
     final_model.fit(X, y)
 
-    # Lưu model dưới dạng .pkl
+    # Luu model theo dinh dang .pkl
     save_model_pkl(final_model, model_save_path, feature_columns, LABEL_NAMES)
 
-    # Nạp lại để kiểm tra
     reloaded_model, saved_features, saved_labels = load_model_pkl(model_save_path)
     if saved_features != feature_columns or saved_labels != LABEL_NAMES:
         raise RuntimeError("Kiểm tra model .pkl thất bại: metadata không khớp.")
@@ -364,8 +349,8 @@ def main() -> None:
     reloaded_predictions = reloaded_model.predict(X_test)
     if not np.array_equal(reloaded_predictions, final_model.predict(X_test)):
         raise RuntimeError("Kiểm tra model .pkl thất bại: kết quả dự đoán không khớp.")
-    print("Đã kiểm tra nạp lại model .pkl: thành công.")
 
+    
     print("\n" + "=" * 72)
     print("HOÀN TẤT")
     print(f"Model đã lưu: {model_save_path.resolve()}")

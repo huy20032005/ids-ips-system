@@ -1,0 +1,27 @@
+# credentials, encryption keys,...
+.env
+.env.*
+!.env.example
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# dataset and model
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
+*.pkl
+*.csv
+*.pcap
+*.pcapng
+
+# Log, IDE, OS
+*.log
+.vscode/
+.idea/
+.DS_Store

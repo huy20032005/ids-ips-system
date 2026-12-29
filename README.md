@@ -18,7 +18,7 @@ A Machine Learning-based Intrusion Detection and Prevention System for Ubuntu fi
 ```text
 ids-ips-system/
 ├── src/
-│   ├── IDS_IPS_System_updated.py
+│   ├── Main.py
 │   ├── XGBoost_Model_trained.py
 │   ├── ips_module_v2.py
 │   ├── telegram_notifier.py
